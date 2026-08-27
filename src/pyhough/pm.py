@@ -36,7 +36,20 @@ def remove_doppler(freqs,vec_n,velocities):
     
     return freqs_dopp_corr
 
-def python_plot_triplets(x, y, z, marker, label='', flag_logx=0, flag_logy=0, flag_log_cb=0, colorm='inferno', size=10, show_colorbar=True):
+def python_plot_triplets(
+    x,
+    y,
+    z,
+    marker,
+    label='',
+    flag_logx=0,
+    flag_logy=0,
+    flag_log_cb=0,
+    colorm='inferno',
+    size=10,
+    show_colorbar=True,
+    ax=None,
+):
     """
     Plot triplets (x, y, z) with colormap encoding z values.
 
@@ -49,6 +62,7 @@ def python_plot_triplets(x, y, z, marker, label='', flag_logx=0, flag_logy=0, fl
     - colorm: Colormap to use
     - size: Size of the markers
     - show_colorbar: Whether to display the colorbar (True/False)
+    - ax: Optional Matplotlib axis on which to draw
     """
     if flag_log_cb == 1:
         z = np.log10(z)
@@ -58,7 +72,11 @@ def python_plot_triplets(x, y, z, marker, label='', flag_logx=0, flag_logy=0, fl
     norm = plt.Normalize(vmin=np.min(z), vmax=np.max(z))
 
     # Create the figure and axis
-    fig, ax = plt.subplots()
+    standalone = ax is None
+    if standalone:
+        fig, ax = plt.subplots()
+    else:
+        fig = ax.figure
 
     # Scatter plot with color mapping
     sc = ax.scatter(x, y, c=z, cmap=cmap, norm=norm, marker=marker, s=size)
@@ -75,7 +93,8 @@ def python_plot_triplets(x, y, z, marker, label='', flag_logx=0, flag_logy=0, fl
         cbar.set_label(label)
     ax.set_xlabel('time (days)',size=12)
     ax.set_ylabel('frequency (Hz)',size=12)
-    plt.tight_layout()
+    if standalone:
+        fig.tight_layout()
 
     return fig, ax
 

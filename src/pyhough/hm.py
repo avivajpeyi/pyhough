@@ -83,9 +83,13 @@ def make_fdotmin_fdotmax_grid(minfdot,maxfdot,dsd):
     return np.arange(minfdot,maxfdot,dsd)
 
 
-def plot_hm(fs,sds,hmap,fmean=None):
+def plot_hm(fs,sds,hmap,fmean=None,ax=None):
 
-    fig, ax = plt.subplots()#figsize=(0.8 * 16, 0.8 * 9))
+    standalone = ax is None
+    if standalone:
+        fig, ax = plt.subplots()#figsize=(0.8 * 16, 0.8 * 9))
+    else:
+        fig = ax.figure
     ax.set(ylabel="Spin-down [Hz/s]", xlabel="Frequency [Hz]")#, ylim=(99.98, 100.02))
     c = ax.pcolormesh(
         fs,
@@ -94,9 +98,10 @@ def plot_hm(fs,sds,hmap,fmean=None):
         cmap="inferno",
         shading="nearest",
     )
-    fig.colorbar(c, label="number count")
+    fig.colorbar(c, ax=ax, label="number count")
     if fmean is not None:
         ax.set(xlim=(fmean-0.05,fmean+0.05))
-    plt.tight_layout()
+    if standalone:
+        fig.tight_layout()
 
-
+    return fig, ax
